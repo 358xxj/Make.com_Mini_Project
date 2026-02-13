@@ -1,0 +1,243 @@
+{
+    "name": "Daily Weather Email",
+    "flow": [
+        {
+            "id": 1,
+            "module": "weather:ActionGetDailyForecast",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+                "days": [
+                    1
+                ],
+                "type": "name",
+                "city": "binghamton"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "type": {
+                            "label": "cities"
+                        },
+                        "city": {
+                            "collapsed": true
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "days",
+                        "type": "select",
+                        "label": "Days",
+                        "required": true,
+                        "multiple": true,
+                        "validate": {
+                            "enum": [
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6,
+                                7,
+                                8,
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16
+                            ]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "type": "select",
+                        "label": "I want to enter a location by",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "name",
+                                "coords"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "type": "text",
+                        "label": "City",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "google-email:ActionSendEmail",
+            "version": 2,
+            "parameters": {
+                "account": 5418780
+            },
+            "mapper": {
+                "from": "vliu11@binghamton.edu",
+                "to": [
+                    "vliu11@binghamton.edu"
+                ],
+                "subject": "{{1.date}} Binghamton Weather Forecast",
+                "html": "<p>\nThe weather for {{1.date}} at Binghamton.  \n</p>\n<p>\nStatus: {{1.name}}, {{1.description}} \n</p>\n<p>\nTemperature: \n</p>\n<p>\n- Day: {{1.temperature.day}}°C\n</p>\n<p>\n- Night: {{1.temperature.night}}°C\n</p>\n<p>\n- Morning: {{1.temperature.morn}}°C\n</p>\n<p>\n- Evening: {{1.temperature.eve}}°C\n</p>\n<p>\n- High/Low: {{1.temperature.max}}°C/ {{1.temperature.min}}°C\n</p>\n<p>\nAtmospheric Pressure: {{1.pressure}} mb\n</p>\n<p>\nAir Humidity: {{1.humidity}}%\n</p>\n<p>\nWind:\n</p>\n<p> \n- Speed: {{1.wind.speed}} km/h\n</p>\n<p>\n- Wind Direction (degrees): \n{{1.wind.deg}} {{1.temperature.max}} °\n</p>\n<p>\n- Wind Gust: {{1.wind.gust}} km/h\n</p>\n<p>\nCloudiness: {{1.clouds}}%\n</p>\n<p>\nRain: {{1.rain}} mm\n</p>\n<p>\nSnow: {{1.snow}} mm\n</p>\n",
+                "attachments": "",
+                "cc": [],
+                "bcc": []
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "restore": {
+                    "parameters": {
+                        "account": {
+                            "label": "My Google Restricted connection (vliu11@binghamton.edu)",
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google-restricted"
+                            }
+                        }
+                    },
+                    "expect": {
+                        "from": {
+                            "collapsed": true
+                        },
+                        "to": {
+                            "mode": "chose",
+                            "collapsed": true,
+                            "items": [
+                                null
+                            ]
+                        },
+                        "attachments": {
+                            "mode": "edit"
+                        },
+                        "cc": {
+                            "mode": "chose"
+                        },
+                        "bcc": {
+                            "mode": "chose"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "account",
+                        "type": "account:google-restricted",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "from",
+                        "type": "text",
+                        "label": "From"
+                    },
+                    {
+                        "name": "to",
+                        "type": "array",
+                        "label": "To",
+                        "required": true,
+                        "spec": {
+                            "name": "value",
+                            "type": "email",
+                            "label": "Email address",
+                            "required": true
+                        }
+                    },
+                    {
+                        "name": "subject",
+                        "type": "text",
+                        "label": "Subject"
+                    },
+                    {
+                        "name": "html",
+                        "type": "text",
+                        "label": "Content"
+                    },
+                    {
+                        "name": "attachments",
+                        "type": "array",
+                        "label": "Attachments",
+                        "spec": [
+                            {
+                                "name": "fileName",
+                                "label": "File name",
+                                "type": "filename",
+                                "required": true,
+                                "semantic": "file:name"
+                            },
+                            {
+                                "name": "data",
+                                "label": "Data",
+                                "type": "buffer",
+                                "required": true,
+                                "semantic": "file:data"
+                            },
+                            {
+                                "name": "cid",
+                                "label": "Content-ID",
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "cc",
+                        "type": "array",
+                        "label": "Copy recipient",
+                        "spec": {
+                            "type": "email",
+                            "label": "Email address",
+                            "name": "value"
+                        }
+                    },
+                    {
+                        "name": "bcc",
+                        "type": "array",
+                        "label": "Blind copy recipient",
+                        "spec": {
+                            "type": "email",
+                            "label": "Email address",
+                            "name": "value"
+                        }
+                    }
+                ],
+                "advanced": true
+            }
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "us2.make.com",
+        "notes": []
+    }
+}
